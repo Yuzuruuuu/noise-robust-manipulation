@@ -1,9 +1,8 @@
 # Experiment mapping
 
 Paper labels below have been checked against the supplied `main.pdf`, including
-Tables 1–4. E10/E11 definitions were recovered from the original project.
-See [paper_results.md](paper_results.md) for the transcribed numbers and
-[ablation_definitions.md](ablation_definitions.md) for original source locations.
+Tables 1–4. See [paper_results.md](paper_results.md) for the transcribed numbers.
+Configurations without an implementation are listed explicitly.
 Paths below are relative to `experiments/`. Prefix script names with
 `python -m experiments.<directory>.scripts.` when running them.
 
@@ -19,21 +18,18 @@ Paths below are relative to `experiments/`. Prefix script names with
 | F: visual VAE | `pusht_lowrank` | `F_vae_latent128.json` | `f_train` / `f_evaluate` / `f_report` |
 | G: ViT-L/16 | `pusht_lowrank` | `G_full_dinov3_large.json` | `g_train --group G_full_dinov3_large` / `g_evaluate` / `g_report` |
 | G matched dense control | `pusht_lowrank` | `G_full_dinov3_large.json` | `g_train --group A_full_matched50` / `g_evaluate --group A_full_matched50` |
-| Paper Ours: E11 low-rank + background augmentation | Original `exp/lowrank_aug_vits` (pipeline not ported) | Snapshot: `docs/reference_configs/E11.json` from repository root | Original `run prepare`, `run start`; see recovered definition |
-| Paper Table 3 full-channel + augmentation + consistency: E10 baseline | Original `exp/augcons_disjoint_vits` (pipeline not ported) | Snapshot: `docs/reference_configs/E10.json` from repository root | Original `run prepare`, `run start`; use its `baseline` variant |
-| Paper Section 3.2 pose supervision | Exact executable source not yet identified | Paper: bottleneck Conv2d pose head | Do not substitute the decoder-based H head |
-| Additional H augmentation + decoder-pose experiment | `pusht_lowrank` | `scripts/h_model.py: GROUPS` | `h_train --group H_full` / `h_evaluate --group H_full` / `h_report` |
-| Additional H decoder-pose experiment | `pusht_lowrank` | `scripts/h_model.py: GROUPS` | `h_train --group H_pose` / `h_evaluate --group H_pose` |
-| Additional H augmentation experiment | `pusht_lowrank` | `scripts/h_model.py: GROUPS` | `h_train --group H_aug` / `h_evaluate --group H_aug` |
+| Paper Table 3 full-channel + augmentation + consistency | Not implemented here | Not provided | No corresponding entry point |
+| Low-rank + augmentation + pose supervision (`H_full`) | `pusht_lowrank` | `scripts/h_model.py: GROUPS` | `h_train --group H_full` / `h_evaluate --group H_full` / `h_report` |
+| Low-rank + pose supervision (`H_pose`) | `pusht_lowrank` | `scripts/h_model.py: GROUPS` | `h_train --group H_pose` / `h_evaluate --group H_pose` |
+| Low-rank + background augmentation (`H_aug`) | `pusht_lowrank` | `scripts/h_model.py: GROUPS` | `h_train --group H_aug` / `h_evaluate --group H_aug` |
 | H controls | `pusht_lowrank` | `scripts/h_model.py: GROUPS` | `H_B50`, `H_B_steps27150` through the H train/evaluate modules |
 | Additional patch weighting (code E) | `pusht_lowrank` | `E_lowrank_patch_weight.json` | `e_train` / `e_evaluate` / `e_report` |
 
 The JSON configurations above live in each experiment's `configs/` directory.
 H uses constants in `h_model.py`; there is no H JSON template in this archive.
 E/F/G/H require their respective preflight checks before training; see the protocol.
-The E10/E11 configuration snapshots are documentary records, not runnable
-substitutes for their original pipelines. In particular, E11 runs 100 epochs with
-two-view averaged BC, whereas H_aug runs 50 epochs on an expanded offline dataset.
+`H_aug` uses 50 epochs and 27,150 updates on an expanded offline dataset.
+See [protocol_pusht.md](protocol_pusht.md) for its settings and commands.
 
 ## RoboTwin 2.0
 

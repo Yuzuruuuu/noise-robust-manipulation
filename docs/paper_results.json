@@ -71,7 +71,7 @@
         ]
       },
       {
-        "method": "Ours (E11)",
+        "method": "Ours (low-rank + background augmentation)",
         "values": [
           80.24,
           82.04,
@@ -212,7 +212,7 @@
         ]
       },
       {
-        "method": "Full-channel + augmentation + consistency (E10 baseline)",
+        "method": "Full-channel + augmentation + consistency",
         "values": [
           52.95,
           46.48,
@@ -220,7 +220,7 @@
         ]
       },
       {
-        "method": "Ours (E11)",
+        "method": "Ours (low-rank + background augmentation)",
         "values": [
           80.24,
           82.04,

@@ -88,10 +88,36 @@ A/G here are matched at 50 epochs / 18,100 updates. Historical A100 is context o
 
 ## Augmentation and pose supervision
 
-The following H commands reproduce the retained H experiments. They are distinct
-from paper Ours (E11) and the bottleneck pose head in Section 3.2. See
-[ablation_definitions.md](ablation_definitions.md) for the recovered E10/E11
-definitions and their original pipelines.
+The following commands run the H experiments. `H_aug` combines the rank-128
+projection with background augmentation and uses zero pose-loss weight.
+
+| Setting | `H_aug` |
+| --- | --- |
+| Backgrounds | Palette from `configs/evaluation.json`; 12-by-12 interpolated noise textures; training appearance seeds separate from evaluation seeds |
+| Foreground preservation | Simulator re-rendering from recorded states |
+| Augmentation | Fixed offline augmentation of half the source frames |
+| Objective | ACT behavior cloning on shuffled original and augmented rows |
+| Dataset | 23,136 original + 11,568 augmented frames (2:1) |
+| Budget | 50 epochs / 27,150 updates; batch size 64 |
+| Pose supervision | Weight zero; shared H data preparation requires pose labels |
+
+`H_pose` enables training-only pose supervision; `H_full` combines it with
+background augmentation. The implementation in
+[`h_model.py`](../experiments/pusht_lowrank/scripts/h_model.py) uses:
+
+- Input: the first action-query ACT decoder feature (512 dimensions), captured
+  immediately before the action head.
+- Head: Linear(512, 256), GELU, Linear(256, 4).
+- Target: `[x / 256 - 1, y / 256 - 1, sin(theta), cos(theta)]`, using T-block
+  positions and angles from the recorded simulator states.
+- Pose loss: mean squared error over all four outputs, averaged across the batch.
+- Total loss: `masked L1 + 10 * KL + 0.1 * pose MSE` for `H_pose` and `H_full`.
+  `H_aug` and the H controls use zero pose-loss weight.
+
+Pose predictions do not feed into the action head. The deployment exporter removes
+pose-head weights; inference uses RGB observations and pusher state without pose
+labels. Label preparation, training, and deployment are implemented in `h_prepare`,
+`h_dataset`, `h_train`, `h_deploy`, and `h_infer`.
 
 ```bash
 python -m experiments.pusht_lowrank.scripts.h_prepare

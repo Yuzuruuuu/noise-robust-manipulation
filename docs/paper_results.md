@@ -5,7 +5,7 @@ Tables 1–2 are on page 7; Tables 3–4 are on page 9. All numbers are percenta
 These are reported historical results, not measurements from the source-release CPU tests.
 The PDF contains draft TODOs; no confidence intervals or failure explanations are inferred here.
 The original PDF and raw rollout artifacts are not bundled.
-Machine-readable values: [paper_results.json](paper_results.json). Source hashes: [source_provenance.json](source_provenance.json).
+Machine-readable values: [paper_results.json](paper_results.json). Paper metadata and checksum are recorded in that JSON file.
 
 ## Table 1: mean maximum coverage
 
@@ -17,7 +17,7 @@ Machine-readable values: [paper_results.json](paper_results.json). Source hashes
 | D: low-rank + consistency | 80.19 | 79.37 | 74.43 |
 | E: IB-Adapter | 78.54 | 76.00 | 78.00 |
 | F: visual VAE | 24.49 | 19.56 | 18.58 |
-| Ours (E11) | 80.24 | 82.04 | 82.13 |
+| Ours (low-rank + background augmentation) | 80.24 | 82.04 | 82.13 |
 
 ## Table 2: success rate
 
@@ -37,8 +37,8 @@ Machine-readable values: [paper_results.json](paper_results.json). Source hashes
 | Low-rank only (primary B) | 79.79 | 77.05 | 78.30 |
 | Low-rank only (matched retrain) | 67.02 | 63.76 | 69.07 |
 | Low-rank + pose supervision | 77.85 | 75.22 | 75.81 |
-| Full-channel + augmentation + consistency (E10 baseline) | 52.95 | 46.48 | 51.63 |
-| Ours (E11) | 80.24 | 82.04 | 82.13 |
+| Full-channel + augmentation + consistency | 52.95 | 46.48 | 51.63 |
+| Ours (low-rank + background augmentation) | 80.24 | 82.04 | 82.13 |
 
 ## Table 4: success rate
 
@@ -56,11 +56,10 @@ their all-condition aggregates must not be substituted for these seven-condition
 
 ## Implementation correspondence
 
-- PushT Ours is E11 (`B_lowrank_aug`), with background augmentation and no pose or consistency loss.
-- Table 3 full-channel augmentation + consistency is the E10 `baseline` variant.
-- Existing H variants are separate experiments; `H_full` is not the paper PushT Ours.
-- Section 3.2 describes a pose head on the 128-channel bottleneck. Existing `H_pose` uses the ACT decoder output; their heads, targets, and losses differ.
+- Paper PushT Ours combines low-rank projection and background augmentation, with no pose or consistency loss.
+- Table 3 full-channel augmentation + consistency is a paper-reported configuration without a corresponding implementation here.
+- The repository provides `H_pose` (low-rank + pose supervision) and `H_full` (augmentation + pose supervision). Their decoder-based head, normalized targets, and loss are documented in [protocol_pusht.md](protocol_pusht.md).
 - RoboTwin Ours is `I_lowrank_augmentation_bbox`; the PDF explicitly identifies this run.
 - RoboTwin IB-Adapter is reported in Table 2. Its separate executable source is not identified in the inspected RoboTwin directory; the paper also leaves local integration details as a TODO.
 
-See [ablation_definitions.md](ablation_definitions.md) for the recovered E10/E11 definitions and source locations.
+See [protocol_pusht.md](protocol_pusht.md) for H experiment settings and commands.
