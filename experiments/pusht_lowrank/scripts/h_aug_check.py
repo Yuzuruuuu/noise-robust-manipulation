@@ -3,7 +3,7 @@ import argparse
 import time
 import torch
 from .common import EXP, configure, write_json, IMAGE, sha256
-from .h_model import h_config, make_h, budget, training_loss
+from .h_model import GROUPS, h_config, make_h, budget, training_loss
 from .h_dataset import HDataset, preprocess
 from .model import loader, processors, optimizer_for
 
@@ -18,7 +18,7 @@ def check(group):
     assert raw['h_row_index'].tolist()==indices
     pre,_=processors(cfg,data);batch=preprocess(pre,raw)
     assert batch[IMAGE].shape==(64,3,224,224)
-    model=make_h(cfg);opt=optimizer_for(model);steps=[]
+    model=make_h(cfg,group=group);opt=optimizer_for(model);steps=[]
     for i in range(4):
         opt.zero_grad(set_to_none=True);loss,values=training_loss(model,batch,budget(group)['pose_weight'])
         assert torch.isfinite(loss);loss.backward()
@@ -31,4 +31,4 @@ def check(group):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--group',choices=['H_aug','H_full'],required=True);check(p.parse_args().group)
+    p=argparse.ArgumentParser();p.add_argument('--group',choices=[g for g in GROUPS if budget(g)['augmented']],required=True);check(p.parse_args().group)

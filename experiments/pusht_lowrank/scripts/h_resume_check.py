@@ -35,7 +35,7 @@ def check(group):
     cfg=h_config(group);data=HDataset(cfg,group);pre,_=processors(cfg,data)
     manifest_hash=sha256(out_dir(group)/'source_manifest.json')
     def replay():
-        model=make_h(cfg,initialize=False);opt=optimizer_for(model)
+        model=make_h(cfg,initialize=False,group=group);opt=optimizer_for(model)
         state=restore(checkpoint,model,opt,group,manifest_hash)
         epoch=state['epoch'];offset=state['next_batch'];start=state['step']
         order=torch.randperm(len(data),generator=torch.Generator().manual_seed(42+epoch))

@@ -89,7 +89,7 @@ def train(group,resume=False):
     assert check['passed'] and check['manifest_hash']==digest
     cfg=h_config(group); dataset=HDataset(cfg,group); pre,post=processors(cfg,dataset)
     pre.save_pretrained(out/'processors'); post.save_pretrained(out/'processors')
-    model=make_h(cfg); optimizer=optimizer_for(model)
+    model=make_h(cfg,group=group); optimizer=optimizer_for(model)
     # Head construction and all diagnostics must not perturb the training RNG.
     seed_all(42)
     latest=out/'checkpoints/latest.pt'

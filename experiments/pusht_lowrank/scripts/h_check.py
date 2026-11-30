@@ -5,7 +5,7 @@ import os
 import time
 import torch
 from .common import configure,seed_all,write_json,rng_state,restore_rng,IMAGE
-from .h_model import GROUPS,budget,h_config,make_h,training_loss,pose_forward,pose_target,latent_zero_diagnostic
+from .h_model import GROUPS,SPATIAL_GROUPS,budget,h_config,make_h,training_loss,pose_forward,pose_objective,latent_zero_diagnostic
 from .h_dataset import HDataset,preprocess
 from .h_train import out_dir,manifest,save,restore,grad_norms,lr_at
 from .model import build_model,loader,processors,optimizer_for,Predictor
@@ -23,7 +23,7 @@ def check(group):
     dataset=HDataset(cfg,group);pre,post=processors(cfg,dataset)
     raw=next(iter(loader(dataset,cfg)));batch=preprocess(pre,raw)
     assert len(raw['index'])==64 and tuple(batch['action'].shape)==(64,4,2)
-    model=make_h(cfg)
+    model=make_h(cfg,group=group)
     bcfg=h_config(group,'cpu');reference=build_model(bcfg,'B_lowrank')
     for name,value in reference.state_dict().items():
         assert torch.equal(value,model.state_dict()[name].cpu()),name
@@ -42,20 +42,21 @@ def check(group):
         torch.nn.utils.clip_grad_norm_(model.parameters(),10,error_if_nonfinite=True);opt.step()
         for k,v in expected.items():assert torch.equal(v,model.state_dict()[k].cpu()),f'B control parity: {k}'
         del model,opt,expected
-        model=make_h(cfg)
+        model=make_h(cfg,group=group)
     assert set(cfg.policy.input_features)=={IMAGE,'observation.state'}
     assert all(p.requires_grad for p in model.parameters())
     optimizer=optimizer_for(model);seed_all(42);torch.cuda.reset_peak_memory_stats()
     # Isolate pose-only gradients, independently of the supervised action branch.
     model.train();optimizer.zero_grad(set_to_none=True)
     _,_,pose=pose_forward(model,batch)
-    (pose-pose_target(batch['target.object_pose'])).square().mean().backward()
+    pose_objective(model,pose,batch['target.object_pose'])[0].backward()
     isolated=grad_norms(model)
-    for name in ('dino','down','up','encoder','decoder','pose'):assert isolated[name]>0,(name,isolated)
-    assert isolated['action']==0
+    reached = ('dino', 'down', 'pose') if group in SPATIAL_GROUPS else ('dino', 'down', 'up', 'encoder', 'decoder', 'pose')
+    for name,norm in isolated.items():
+        assert (norm > 0 if name in reached else norm == 0),(name,isolated)
     # Restart the initial model so benchmark updates follow the actual training path.
     del optimizer,model,pose
-    model=make_h(cfg);optimizer=optimizer_for(model);seed_all(42)
+    model=make_h(cfg,group=group);optimizer=optimizer_for(model);seed_all(42)
     def update(step):
         model.train();optimizer.zero_grad(set_to_none=True)
         for pg in optimizer.param_groups:pg['lr']=lr_at(step,budget(group)['steps'])

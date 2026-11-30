@@ -33,7 +33,7 @@ and its relationship to the shipped H experiments are explained below.
 | F: visual VAE | `F_vae_latent128.json` | `F_vae_latent128.json` |
 | G: large backbone | `G_full_dinov3_large.json` | `G_full_dinov3_large.json` |
 | Low-rank + augmentation | `H_aug` | `H_lowrank_augmentation.json` |
-| Auxiliary supervision | `H_pose`, `H_full` | `I_lowrank_augmentation_bbox.json` |
+| Auxiliary supervision | `H_pose_spatial`, `H_full_spatial` | `I_lowrank_augmentation_bbox.json` |
 | Additional patch-weight experiment | `E_lowrank_patch_weight.json` | `E_lowrank_patch_weight.json` |
 
 **Code E is patch weighting; paper E is IB-Adapter.** See
@@ -42,9 +42,10 @@ steps, and available ablations. `H_aug` implements low-rank projection with
 background augmentation; its settings and commands are documented in
 [protocol_pusht.md](docs/protocol_pusht.md).
 
-`H_pose` implements low-rank projection with training-only pose supervision from
-ACT decoder features. `H_full` adds background augmentation. The pose head, targets,
-and loss are documented in [protocol_pusht.md](docs/protocol_pusht.md).
+`H_pose_spatial` applies training-only pose supervision to the rank-128 visual
+feature map. `H_full_spatial` adds background augmentation. Prior H runs used the
+ACT decoder for pose supervision and retain their original group names.
+[PushT pose supervision](docs/pusht_pose_supervision.md)
 
 ## Installation
 

@@ -1,14 +1,18 @@
 """Fail-closed completion audit of all five runs and all 1,500 scene-condition pairs."""
+import argparse
 import math
 import numpy as np
 import torch
 from .common import EXP,ROOT,CONDITIONS,read_json,sha256,write_json
-from .h_model import GROUPS,budget
+from .h_model import budget
 from .h_statistics import summarize,paired
 from .rollout import summarize_coverage
 
 
-def audit():
+def audit(*, spatial=False):
+    pose = 'H_pose_spatial' if spatial else 'H_pose'
+    full = 'H_full_spatial' if spatial else 'H_full'
+    groups = ('H_B50', 'H_aug', pose, full, 'H_B_steps27150')
     pm=read_json(EXP/'data/H_pose/manifest.json')
     assert pm['count']==23136 and pm['source_alignment_verified']
     assert sha256(EXP/'data/H_pose/labels.parquet')==pm['labels_sha256']
@@ -22,13 +26,13 @@ def audit():
     assert foreground['passed'] and foreground['source_frames']==23136 and foreground['augmented_frames']==11568
     assert foreground['all_nonwhite_pixels_bitwise_unchanged'] and foreground['clean_source_bitwise_equal'] and foreground['png_roundtrip_exact']
     assert am['pose_manifest_sha256']==sha256(EXP/'data/H_pose/manifest.json')
-    for name in ('H_pose','H_full'):
+    for name in (pose,full):
         windows=read_json(EXP/f'data/H_pose/window_audit_{name}.json')
         assert windows['passed'] and windows['all_action_windows_exact'] and windows['all_padding_exact'] and windows['all_current_pose_labels_exact']
-        assert windows['rows']==(34704 if name=='H_full' else 23136)
+        assert windows['rows']==budget(name)['count']
         assert windows['dataset_sha256']==sha256(EXP/'scripts/h_dataset.py')
         assert windows['pose_manifest_sha256']==sha256(EXP/'data/H_pose/manifest.json')
-        if name=='H_full':assert windows['augmentation_manifest_sha256']==sha256(EXP/'data/H_augmentation/manifest.json')
+        if name==full:assert windows['augmentation_manifest_sha256']==sha256(EXP/'data/H_augmentation/manifest.json')
     selected=read_json(EXP/'data/H_augmentation/selection.json')
     assert am['selection_sha256']==sha256(EXP/'data/H_augmentation/selection.json')
     assert selected['pose_manifest_sha256']==am['pose_manifest_sha256']
@@ -44,7 +48,7 @@ def audit():
     for condition in CONDITIONS[1:]:assert sum(r['condition']==condition for r in extras)==5784
     for row in extras:assert sha256(EXP/'data/H_augmentation'/row['image'])==row['sha256']
     scenes=read_json(EXP/'configs/initial_states.json')['seeds'];all_records={};summary={};pins={}
-    for group in GROUPS:
+    for group in groups:
         run=EXP/'runs'/group/'seed_42';ev=EXP/'evaluation'/group;b=budget(group)
         assert read_json(run/'train_exit.json')['exit_code']==0
         check=read_json(run/'preflight.json');assert check['passed'] and check['next_update_exact_replay']
@@ -121,13 +125,17 @@ def audit():
         pins[group]=dict(checkpoint=selection['sha256'],source_manifest=sha256(run/'source_manifest.json'),budget=b,
                          gpu=read_json(run/'runtime.json'),preflight=check,training_pose_diagnostic=diagnostic,
                          resume_integration=replay,deployment_check=dc)
-    comparisons={g:paired(all_records['H_full'],all_records[g]) for g in GROUPS if g!='H_full'}
-    result=dict(passed=True,groups=list(GROUPS),episodes=1500,summary=summary,paired_H_full_minus=comparisons,pins=pins,
+    comparisons={g:paired(all_records[full],all_records[g]) for g in groups if g!=full}
+    result=dict(passed=True,groups=list(groups),episodes=1500,summary=summary,pins=pins,
                 bootstrap=dict(seed=42,repetitions=10000,unit='initial state jointly across all 3 conditions'),
                 scope='Known perturbation types, independent scene/texture instances; one training seed only')
-    write_json(EXP/'evaluation/H_comparison.json',result)
+    result[f'paired_{full}_minus'] = comparisons
+    name = 'H_spatial_comparison.json' if spatial else 'H_comparison.json'
+    write_json(EXP/'evaluation'/name,result)
     return result
 
 
 if __name__=='__main__':
-    audit()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--spatial', action='store_true', help='Audit the spatial pose variants with the H controls.')
+    audit(spatial=parser.parse_args().spatial)

@@ -7,7 +7,7 @@ import traceback
 import torch
 from lerobot.policies.factory import make_pre_post_processors
 from .common import EXP,ROOT,CONDITIONS,configure,read_json,write_json,sha256,lock
-from .h_model import GROUPS,budget,h_config
+from .h_model import GROUPS,SPATIAL_GROUPS,budget,h_config
 from .model import build_model,Predictor
 from .rollout import run_episode
 from .h_media import configure_media
@@ -22,7 +22,9 @@ def load(group):
     assert state['group']==group and state['manifest_hash']==selection['manifest_hash']
     cfg=h_config(group);model=build_model(cfg,'B_lowrank',initialize=False)
     policy_state={k:v for k,v in state['model'].items() if not k.startswith('pose_head.')}
-    assert set(state['model'])-set(policy_state)=={'pose_head.0.weight','pose_head.0.bias','pose_head.2.weight','pose_head.2.bias'}
+    layers = ('visual.0', 'readout.0', 'readout.2') if group in SPATIAL_GROUPS else ('0', '2')
+    expected_head_keys = {f'pose_head.{layer}.{name}' for layer in layers for name in ('weight', 'bias')}
+    assert set(state['model'])-set(policy_state)==expected_head_keys
     model.load_state_dict(policy_state,strict=True);model.eval()
     pre,post=make_pre_post_processors(cfg.policy,pretrained_path=str(out/'processors'))
     return Predictor(model,pre,post),selection['sha256']

@@ -21,12 +21,15 @@ Paths below are relative to `experiments/`. Prefix script names with
 | Paper Table 3 full-channel + augmentation + consistency | Not implemented here | Not provided | No corresponding entry point |
 | Low-rank + augmentation + pose supervision (`H_full`) | `pusht_lowrank` | `scripts/h_model.py: GROUPS` | `h_train --group H_full` / `h_evaluate --group H_full` / `h_report` |
 | Low-rank + pose supervision (`H_pose`) | `pusht_lowrank` | `scripts/h_model.py: GROUPS` | `h_train --group H_pose` / `h_evaluate --group H_pose` |
+| Low-rank + spatial pose supervision (`H_pose_spatial`) | `pusht_lowrank` | `scripts/h_model.py: SPATIAL_GROUPS` | `h_train --group H_pose_spatial` / `h_evaluate --group H_pose_spatial` / `h_report --spatial` |
+| Low-rank + augmentation + spatial pose supervision (`H_full_spatial`) | `pusht_lowrank` | `scripts/h_model.py: SPATIAL_GROUPS` | `h_train --group H_full_spatial` / `h_evaluate --group H_full_spatial` / `h_report --spatial` |
 | Low-rank + background augmentation (`H_aug`) | `pusht_lowrank` | `scripts/h_model.py: GROUPS` | `h_train --group H_aug` / `h_evaluate --group H_aug` |
 | H controls | `pusht_lowrank` | `scripts/h_model.py: GROUPS` | `H_B50`, `H_B_steps27150` through the H train/evaluate modules |
 | Additional patch weighting (code E) | `pusht_lowrank` | `E_lowrank_patch_weight.json` | `e_train` / `e_evaluate` / `e_report` |
 
 The JSON configurations above live in each experiment's `configs/` directory.
-H uses constants in `h_model.py`; there is no H JSON template in this archive.
+H uses constants in `h_model.py`. For source results and spatial pose variants,
+see [PushT pose supervision](pusht_pose_supervision.md).
 E/F/G/H require their respective preflight checks before training; see the protocol.
 `H_aug` uses 50 epochs and 27,150 updates on an expanded offline dataset.
 See [protocol_pusht.md](protocol_pusht.md) for its settings and commands.

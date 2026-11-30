@@ -101,8 +101,13 @@ projection with background augmentation and uses zero pose-loss weight.
 | Budget | 50 epochs / 27,150 updates; batch size 64 |
 | Pose supervision | Weight zero; shared H data preparation requires pose labels |
 
-`H_pose` enables training-only pose supervision; `H_full` combines it with
-background augmentation. The implementation in
+The spatial variants `H_pose_spatial` and `H_full_spatial` use a training-only
+head on the rank-128 visual feature map. They reuse the H data, training budgets
+and closed-loop evaluation. See [PushT pose supervision](pusht_pose_supervision.md)
+for the spatial variants and their commands.
+
+The original `H_pose` and `H_full` variants use the decoder head. Their
+implementation in
 [`h_model.py`](../experiments/pusht_lowrank/scripts/h_model.py) uses:
 
 - Input: the first action-query ACT decoder feature (512 dimensions), captured

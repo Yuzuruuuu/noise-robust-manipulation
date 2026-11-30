@@ -4,7 +4,7 @@ import time
 import json
 from pathlib import Path
 from .common import EXP,read_json,write_json,lock
-from .h_model import GROUPS,budget
+from .h_model import LEGACY_GROUPS,budget
 
 
 def alive(pid):
@@ -19,7 +19,7 @@ def monitor():
     with lock(output/'monitor.lock'),(output/'updates.jsonl').open('a',buffering=1) as stream:
         while True:
             groups={};live=[];finished=[];failed=[];latest=None
-            for group in GROUPS:
+            for group in LEGACY_GROUPS:
                 root=EXP/'runs'/group/'seed_42';b=budget(group)
                 state=read_json(root/'status.json') if (root/'status.json').exists() else {}
                 runtime=read_json(root/'runtime.json') if (root/'runtime.json').exists() else {}
@@ -31,9 +31,9 @@ def monitor():
                 if terminal.get('exit_code',0)!=0:failed.append(group)
                 groups[group]=dict(step=state.get('step',0),total_steps=b['steps'],alive=running,completed=done,exit=terminal)
                 if 'loss' in state and (latest is None or state['timestamp']>latest['timestamp']):latest=state
-            all_done=len(finished)==len(GROUPS)
+            all_done=len(finished)==len(LEGACY_GROUPS)
             row=dict(run_id='pusht-h-all-seed42-v1',timestamp=time.time(),
-                     step=sum(r['step'] for r in groups.values()),total_steps=sum(budget(g)['steps'] for g in GROUPS),
+                     step=sum(r['step'] for r in groups.values()),total_steps=sum(budget(g)['steps'] for g in LEGACY_GROUPS),
                      epoch=sum(r['step']/budget(g)['batches'] for g,r in groups.items()),total_epochs=275,
                      status='completed' if all_done else ('running' if live else 'waiting'),
                      groups=groups,live_groups=live,completed_groups=finished,failed_groups=failed)
