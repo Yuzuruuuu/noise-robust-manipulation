@@ -88,6 +88,11 @@ A/G here are matched at 50 epochs / 18,100 updates. Historical A100 is context o
 
 ## Augmentation and pose supervision
 
+The following H commands reproduce the retained H experiments. They are distinct
+from paper Ours (E11) and the bottleneck pose head in Section 3.2. See
+[ablation_definitions.md](ablation_definitions.md) for the recovered E10/E11
+definitions and their original pipelines.
+
 ```bash
 python -m experiments.pusht_lowrank.scripts.h_prepare
 for group in H_B50 H_aug H_pose H_full H_B_steps27150; do

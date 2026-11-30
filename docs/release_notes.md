@@ -30,10 +30,19 @@ New files provide environment setup, pinned asset download and verification,
 local RoboTwin configuration, environment recording, source auditing, CPU test
 execution, documentation, licenses, and GitHub Actions configuration.
 
-The paper source, architecture PDF, numerical result tables, independent RoboTwin
-IB-Adapter implementation, and explicit E10/E11 definitions were unavailable.
-Their content was not fabricated. Publication and report-link updates require an
-actual remote repository and the missing report files.
+The initial ZIP did not include the paper and separate E10/E11 definitions.
+On 2026-11-30 the user identified `main.pdf` and the original project directory.
+Tables 1–4 and the E10/E11 definitions/configurations have now been reconciled and
+documented, including source SHA-256 hashes. E10/E11 historical report rows match
+their paper values. No model training or policy evaluation was rerun for this update.
+
+The mapping now identifies PushT Ours as E11, not H_full. The paper's bottleneck
+pose head also differs from the retained decoder-based H_pose implementation.
+E10/E11 pipeline porting and identification of the exact paper pose/RoboTwin
+IB-Adapter executable sources remain separate work. The PDF establishes the
+RoboTwin IB-Adapter result, but does not supply that executable implementation.
+The public repository exists; updating the paper's old links still requires its
+editable report sources.
 
 CPU tests that previously read absent historical datasets and baseline reports now
 use explicitly synthetic, temporary fixtures. Scene selection and mutation

@@ -12,12 +12,14 @@ flowchart LR
     Projection --> ACT[ACT transformer]
     State[Robot state] --> ACT
     ACT --> Actions[Action chunk]
-    ACT -. training only .-> Auxiliary[PushT pose / RoboTwin 2D box head]
+    ACT -. training only .-> Auxiliary[RoboTwin 2D box head]
 ```
 
-This is a source release. Training data, model weights, simulator assets, and
-historical evaluation results are not bundled. The diagram above describes the
-implementation; the original paper architecture PDF was not supplied.
+This is a source release. Training data, model weights, simulator assets, and raw
+historical rollout artifacts are not bundled. Reported numerical results have been
+transcribed from the supplied `main.pdf` in [paper_results.md](docs/paper_results.md).
+The diagram is a simplified interface overview; the separate PushT pose variant
+and its relationship to the shipped H experiments are explained below.
 
 ## Paper-to-code mapping
 
@@ -27,16 +29,22 @@ implementation; the original paper architecture PDF was not supplied.
 | B: low-rank projection | `pusht_lowrank`, `B_lowrank.json` | `experiment.json` |
 | C: consistency only | `pusht_lowrank`, `C_consistency.json` | Not included |
 | D: low-rank + consistency | `D_lowrank_consistency.json` | `D_lowrank_consistency.json` |
-| E: IB-Adapter | `pusht_stablevla`, `method.json` | Not included in this archive |
+| E: IB-Adapter | `pusht_stablevla`, `method.json` | Paper Table 2 reports results; separate source not yet located |
 | F: visual VAE | `F_vae_latent128.json` | `F_vae_latent128.json` |
 | G: large backbone | `G_full_dinov3_large.json` | `G_full_dinov3_large.json` |
-| Ours / auxiliary supervision | `H_full` / `H_pose` | `I_lowrank_augmentation_bbox.json` |
+| Ours | E11 `B_lowrank_aug` in the original project; definition recovered | `I_lowrank_augmentation_bbox.json` |
+| Additional H experiments | `H_aug`, `H_pose`, `H_full` (distinct from paper E11 / pose variant) | `H_lowrank_augmentation.json` |
 | Additional patch-weight experiment | `E_lowrank_patch_weight.json` | `E_lowrank_patch_weight.json` |
 
 **Code E is patch weighting; paper E is IB-Adapter.** See
 [experiment_mapping.md](docs/experiment_mapping.md) for exact modules, preparation
-steps, and available ablations. The paper PDF was unavailable for independent
-verification of table labels.
+steps, and available ablations. E10/E11 definitions and configuration snapshots
+are in [ablation_definitions.md](docs/ablation_definitions.md); their original
+training pipelines have not yet been ported into this repository.
+
+**PushT Ours uses low-rank + background augmentation only (E11), not `H_full`.**
+Section 3.2's pose head acts on the bottleneck feature map; the retained `H_pose`
+head acts on the ACT decoder output. They must not be assigned the same paper result.
 
 ## Installation
 
@@ -98,15 +106,39 @@ Python 3.12 with CPU PyTorch. A local pass does not imply GitHub Actions has run
 
 ## Main results
 
-| Benchmark | Paper table | Numerical results in this source release |
-| --- | --- | --- |
-| PushT | Table 1 | Not supplied; regenerate with the evaluation/report commands |
-| RoboTwin 2.0 | Table 2 | Not supplied; regenerate with the evaluation/report commands |
+Reported values from `main.pdf`, Tables 1–2 (page 7). These are historical paper
+results, not new benchmark runs. PushT reports mean maximum coverage (MMC, %),
+with 100 episodes per background:
 
-No numerical results are inferred from test success. Reports require completed
-rollouts and their evidence. The missing paper tables, independent RoboTwin
-IB-Adapter implementation, and standalone E10/E11 ablation definitions must be
-provided before claiming complete paper reproduction.
+| Method | Original | Color | Texture |
+| --- | ---: | ---: | ---: |
+| A: full-channel | 60.87 | 39.96 | 40.06 |
+| B: low-rank | 79.79 | 77.05 | 78.30 |
+| C: full-channel + consistency | 17.01 | 17.53 | 17.77 |
+| D: low-rank + consistency | 80.19 | 79.37 | 74.43 |
+| E: IB-Adapter | 78.54 | 76.00 | 78.00 |
+| F: visual VAE | 24.49 | 19.56 | 18.58 |
+| Ours (E11: low-rank + background augmentation) | 80.24 | 82.04 | 82.13 |
+
+RoboTwin reports success rate (%). The mean includes clean plus six shot-noise,
+blur, and lens-dirt conditions:
+
+| Method | Episodes per condition | Clean | Seven-condition mean |
+| --- | ---: | ---: | ---: |
+| A: full-channel | 100 | 33 | 20.29 |
+| B: low-rank | 100 | 26 | 21.00 |
+| D: low-rank + consistency | 20 | 0 | 0.00 |
+| E: IB-Adapter | 20 | 15 | 9.29 |
+| F: visual VAE | 20 | 0 | 0.00 |
+| Ours (I: augmentation + 2D box supervision) | 20 | 40 | 29.29 |
+
+The [complete Tables 1–4](docs/paper_results.md) include component and
+encoder-capacity comparisons, with [machine-readable values](docs/paper_results.json)
+and source hashes. E10/E11 definitions and their historical summaries were found
+in the original project; their matching rows were cross-checked against the PDF.
+The remaining source gaps are the E10/E11 pipeline port, the exact Section 3.2
+pose implementation, and a separately identified RoboTwin IB-Adapter implementation.
+Reported results and executable source coverage are tracked separately.
 
 ## Layout and licenses
 

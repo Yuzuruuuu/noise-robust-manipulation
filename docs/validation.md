@@ -23,8 +23,13 @@ package-inventory drift.
 RoboTwin CPU tests use the exact pinned native codec and temporary synthetic
 scene/dataset/report fixtures. They do not launch SAPIEN or demonstrate trained
 policy success. No new model training, formal benchmark evaluation, or numerical
-paper result reproduction was performed. GitHub Actions has not run locally;
-its remote status becomes available only after publication.
+paper result reproduction was performed. The initial published commit `b07a7bf`
+also passed [GitHub Actions run 46391097167](https://github.com/Yuzuruuuu/noise-robust-manipulation/actions/runs/46391097167).
+
+The subsequent paper reconciliation changes documentation and configuration
+snapshots only. Tables were checked against the supplied PDF, E10/E11 rows against
+their original completed reports, and source hashes/means/documentation links
+were verified. Transcribing reported results is separate from reproducing them.
 
 Detailed local logs are in `results/validation/` and are excluded from the source
 release. Vendored reference files retain upstream whitespace so that their original

@@ -2,7 +2,9 @@
 
 This package implements A/B/D, patch weighting (code E), visual VAE (F), ViT-L (G),
 augmentation (H), and augmentation with training-only 2D box supervision (I).
-The paper's RoboTwin Ours implementation is I. Paper E (IB-Adapter) is not included.
+The paper's RoboTwin Ours implementation is I. The supplied paper reports E
+(IB-Adapter) results, but its separate executable source has not been located in
+the inspected RoboTwin sources. See [the paper results](../../docs/paper_results.md).
 
 Read [the RoboTwin protocol](../../docs/protocol_robotwin.md) before starting a run.
 It describes the external simulator layout, local runtime configuration, provenance

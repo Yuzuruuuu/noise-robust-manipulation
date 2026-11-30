@@ -1,0 +1,291 @@
+{
+  "source": {
+    "source_document": "main.pdf",
+    "title": "Noise Robust Visual Representations for Robotic Manipulation",
+    "sha256": "b0571414dddd868f168c73b6edadf07d725cc7641687039064748a6d80d2d4fd",
+    "pages": 11,
+    "table_pages": {
+      "1": 7,
+      "2": 7,
+      "3": 9,
+      "4": 9
+    },
+    "status": "transcribed from supplied paper; not a new evaluation",
+    "units": "percent"
+  },
+  "table_1": {
+    "metric": "mean maximum coverage",
+    "episodes_per_background": 100,
+    "columns": [
+      "original",
+      "color",
+      "texture"
+    ],
+    "rows": [
+      {
+        "method": "A: full-channel",
+        "values": [
+          60.87,
+          39.96,
+          40.06
+        ]
+      },
+      {
+        "method": "B: low-rank",
+        "values": [
+          79.79,
+          77.05,
+          78.3
+        ]
+      },
+      {
+        "method": "C: full-channel + consistency",
+        "values": [
+          17.01,
+          17.53,
+          17.77
+        ]
+      },
+      {
+        "method": "D: low-rank + consistency",
+        "values": [
+          80.19,
+          79.37,
+          74.43
+        ]
+      },
+      {
+        "method": "E: IB-Adapter",
+        "values": [
+          78.54,
+          76.0,
+          78.0
+        ]
+      },
+      {
+        "method": "F: visual VAE",
+        "values": [
+          24.49,
+          19.56,
+          18.58
+        ]
+      },
+      {
+        "method": "Ours (E11)",
+        "values": [
+          80.24,
+          82.04,
+          82.13
+        ]
+      }
+    ]
+  },
+  "table_2": {
+    "metric": "success rate",
+    "columns": [
+      "clean",
+      "shot_noise_L1",
+      "shot_noise_L2",
+      "blur_L1",
+      "blur_L2",
+      "lens_dirt_L1",
+      "lens_dirt_L2"
+    ],
+    "rows": [
+      {
+        "method": "A: full-channel",
+        "n": 100,
+        "values": [
+          33,
+          37,
+          2,
+          39,
+          25,
+          6,
+          0
+        ],
+        "mean": 20.29
+      },
+      {
+        "method": "B: low-rank",
+        "n": 100,
+        "values": [
+          26,
+          39,
+          19,
+          29,
+          20,
+          13,
+          1
+        ],
+        "mean": 21.0
+      },
+      {
+        "method": "D: low-rank + consistency",
+        "n": 20,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "mean": 0.0
+      },
+      {
+        "method": "E: IB-Adapter",
+        "n": 20,
+        "values": [
+          15,
+          5,
+          5,
+          10,
+          25,
+          5,
+          0
+        ],
+        "mean": 9.29
+      },
+      {
+        "method": "F: visual VAE",
+        "n": 20,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "mean": 0.0
+      },
+      {
+        "method": "Ours (I)",
+        "n": 20,
+        "values": [
+          40,
+          35,
+          25,
+          25,
+          30,
+          30,
+          20
+        ],
+        "mean": 29.29
+      }
+    ]
+  },
+  "table_3": {
+    "metric": "mean maximum coverage",
+    "columns": [
+      "original",
+      "color",
+      "texture"
+    ],
+    "comparison": "cross-series; pose row compared to its matched retrain",
+    "rows": [
+      {
+        "method": "Low-rank only (primary B)",
+        "values": [
+          79.79,
+          77.05,
+          78.3
+        ]
+      },
+      {
+        "method": "Low-rank only (matched retrain)",
+        "values": [
+          67.02,
+          63.76,
+          69.07
+        ]
+      },
+      {
+        "method": "Low-rank + pose supervision",
+        "values": [
+          77.85,
+          75.22,
+          75.81
+        ]
+      },
+      {
+        "method": "Full-channel + augmentation + consistency (E10 baseline)",
+        "values": [
+          52.95,
+          46.48,
+          51.63
+        ]
+      },
+      {
+        "method": "Ours (E11)",
+        "values": [
+          80.24,
+          82.04,
+          82.13
+        ]
+      }
+    ]
+  },
+  "table_4": {
+    "metric": "success rate",
+    "columns": [
+      "clean",
+      "shot_noise_L1",
+      "shot_noise_L2",
+      "blur_L1",
+      "blur_L2",
+      "lens_dirt_L1",
+      "lens_dirt_L2"
+    ],
+    "rows": [
+      {
+        "method": "A: full-channel (ViT-S/16)",
+        "n": 100,
+        "values": [
+          33,
+          37,
+          2,
+          39,
+          25,
+          6,
+          0
+        ],
+        "mean": 20.29,
+        "corruption_mean": 18.17
+      },
+      {
+        "method": "Ours (I)",
+        "n": 20,
+        "values": [
+          40,
+          35,
+          25,
+          25,
+          30,
+          30,
+          20
+        ],
+        "mean": 29.29,
+        "corruption_mean": 27.5
+      },
+      {
+        "method": "G: ViT-L/16",
+        "n": 20,
+        "values": [
+          35,
+          30,
+          35,
+          35,
+          50,
+          45,
+          10
+        ],
+        "mean": 34.29,
+        "corruption_mean": 34.17
+      }
+    ]
+  }
+}
