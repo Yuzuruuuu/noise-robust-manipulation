@@ -1,0 +1,76 @@
+{
+  "version": "robotwin-lowrank-b-v1",
+  "method": "B_lowrank",
+  "task": "place_empty_cup",
+  "robotwin_commit": "ea8b21121ebb3cd201ff5b3fe361944ac94eda3f",
+  "agentic_root": "../agentic_wvla",
+  "backbone": "cache/dinov3-vits16-pretrain-lvd1689m",
+  "cameras": [
+    "head_camera",
+    "left_camera",
+    "right_camera"
+  ],
+  "model": {
+    "rank": 128,
+    "rms_epsilon": 1e-06,
+    "image_size": 224,
+    "state_dim": 14,
+    "action_dim": 14,
+    "chunk_size": 8,
+    "n_action_steps": 8,
+    "dim_model": 512,
+    "n_heads": 8,
+    "n_encoder_layers": 4,
+    "n_decoder_layers": 1,
+    "dim_feedforward": 3200,
+    "latent_dim": 32,
+    "dropout": 0.1,
+    "consistency": false,
+    "backbone_trainable": true,
+    "activation_checkpointing": "backbone_non_reentrant"
+  },
+  "training": {
+    "seed": 42,
+    "successful_demonstrations": 200,
+    "epochs": 50,
+    "batch_size_per_gpu": 64,
+    "world_size": 1,
+    "gradient_accumulation": 1,
+    "drop_last": false,
+    "num_workers": 4,
+    "validation_enabled": false,
+    "validation_fraction": 0.0,
+    "image_augmentation": false,
+    "kl_weight": 10.0,
+    "optimizer": "AdamW",
+    "lr_start": 0.0001,
+    "lr_end": 1e-05,
+    "weight_decay": 0.0001,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "grad_clip": 10.0,
+    "schedule": "cosine_by_optimizer_update_no_warmup",
+    "precision": "float32_tf32_disabled",
+    "std_floor": 0.01,
+    "checkpoint_every_epochs": 10,
+    "checkpoint_selection": "last_epoch_050"
+  },
+  "evaluation": {
+    "training_seeds": [
+      42
+    ],
+    "scene_seed_start": 200000,
+    "scene_count": 20,
+    "scene_selection": "fixed_candidates_no_expert_success_filter",
+    "corruption_seed_offset": 300000,
+    "policy_seed_offset": 400000,
+    "max_action_commands": 500,
+    "denoiser": "optix",
+    "native_domain_randomization": false,
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 42
+  }
+}

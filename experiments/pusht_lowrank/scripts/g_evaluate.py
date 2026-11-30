@@ -1,0 +1,140 @@
+"""Matched A/G PushT evaluation with frozen scenes and query evidence."""
+import argparse
+import os
+import time
+import traceback
+import numpy as np
+import torch
+from .common import EXP, ROOT, IMAGE, CONDITIONS, configure, read_json, write_json, sha256, lock
+from .model import build_model, processors, Predictor
+from .g_model import GROUPS, output, STEPS, g_config, training_data, make_model
+GROUP = GROUPS[1]
+from .rollout import run_episode
+from ...robotwin.scripts.corruptions import RGBCorruptor
+
+EV = EXP / 'evaluation' / GROUP
+SPEC_PATH = ROOT / 'experiments/robotwin/configs/corruptions.json'
+SPEC = read_json(SPEC_PATH)
+NOISE = {}
+for alias, family in [('gaussian','gaussian'),('shot','shot'),('blur','gaussian_blur'),('dirt','lens_dirt')]:
+    for level in [1,2]:
+        NOISE[f'{alias}_L{level}'] = dict(family=family, cameras=['top'], parameters=SPEC['families'][family][level-1])
+
+
+class RecordedPredictor(Predictor):
+    def setup(self, seed, condition, output):
+        self.seed, self.condition, self.output = seed, condition, output
+        self.corruptor = RGBCorruptor(NOISE[condition], 300000+seed, SPEC) if condition in NOISE else None
+        self.weights, self.predictions, self.states = [], [], []
+        self.frames, self.raw_frames, self.frame_ids = [], [], []
+
+    def __call__(self, rgb, state):
+        index = self.forward_count
+        image = self.corruptor.apply(rgb, 'top', index) if self.corruptor else rgb
+        action = super().__call__(image, state)
+        p = self.model.encoder_img_feat_input_proj
+        if hasattr(p, 'last_weights'):
+            self.weights.append(p.last_weights[0,0].cpu().numpy().copy())
+        self.predictions.append(action.copy())
+        self.states.append(state.copy())
+        if index == 0 or (self.seed in [200000,200001,200002] and index in [10,30,60]):
+            self.frames.append(image.copy())
+            self.raw_frames.append(rgb.copy())
+            self.frame_ids.append(index)
+        return action
+
+    def save(self):
+        self.output.parent.mkdir(parents=True, exist_ok=True)
+        temporary = self.output.with_suffix('.tmp.npz')
+        np.savez_compressed(temporary, weights=np.asarray(self.weights), actions=np.asarray(self.predictions),
+                            states=np.asarray(self.states), rgb=np.asarray(self.frames), raw_rgb=np.asarray(self.raw_frames),
+                            frame_ids=np.asarray(self.frame_ids), camera=np.asarray('top'))
+        os.replace(temporary, self.output)
+
+
+def load(group):
+    cfg = g_config()
+    cfg.policy.device = 'cuda'
+    dataset = training_data(cfg)
+    pre, post = processors(cfg, dataset)
+    folder = output(group)
+    selection = read_json(folder / 'selection.json')
+    assert selection['epoch'] == 50 and selection['selection'] == 'last'
+    ckpt = folder / selection['checkpoint']
+    assert sha256(ckpt) == selection['sha256']
+    state = torch.load(ckpt, map_location='cpu', weights_only=False)
+    assert state['epoch'] == 51 and state['step'] == STEPS
+    cfg.policy.device = 'cpu'
+    model = make_model(cfg, group)
+    model.load_state_dict(state['model'], strict=True)
+    model.eval()
+    return RecordedPredictor(model, pre, post), selection['sha256']
+
+
+def evaluate(group=GROUP, limit=None):
+    configure()
+    predictor, digest = load(group)
+    root = EXP / 'evaluation' / group
+    scenes = read_json(EXP / 'configs/initial_states.json')['seeds']
+    tasks = [(seed,c) for seed in range(200000,200100) for c in CONDITIONS]
+    tasks += [(seed,c) for seed in range(200000,200020) for c in NOISE]
+    paths = [EXP / 'scripts' / n for n in ['g_evaluate.py','g_model.py','e_model.py','rollout.py','model.py','common.py','architecture.py']]
+    paths += list((EXP / 'envs').glob('*.py'))
+    paths += [SPEC_PATH, ROOT / 'experiments/robotwin/scripts/corruptions.py', EXP / 'configs/initial_states.json',
+              EXP / 'configs/evaluation.json', EXP / 'configs/G_full_dinov3_large.json']
+    signature = dict(group=group, checkpoint_sha256=digest, expected_episodes=len(tasks),
+                     files={str(p.relative_to(ROOT)):sha256(p) for p in paths}, noise_conditions=NOISE,
+                     noise_input='PushT native RGB resized224 -> corruption -> normalization; no additional JPEG roundtrip',
+                     videos='Native environment frames; actual noisy policy inputs are in query NPZ files',
+                     tasks=tasks)
+    signature['tasks'] = [list(t) for t in tasks]
+    sig_path = root / 'evaluation_config.json'
+    if sig_path.exists():
+        assert read_json(sig_path) == signature, 'Evaluation inputs changed'
+    else:
+        write_json(sig_path, signature)
+    completed = 0
+    for seed, condition in tasks:
+        record = root / f'episodes/{condition}/{seed}.json'
+        queries = root / f'queries/{condition}/{seed}.npz'
+        if record.exists():
+            old = read_json(record)['summary']
+            assert old['checkpoint_hash'] == digest and queries.exists()
+            completed += 1
+            continue
+        predictor.setup(seed, condition, queries)
+        env_condition = 'original' if condition in NOISE else condition
+        try:
+            summary = run_episode(predictor, seed, env_condition, expected=scenes[str(seed)]['state'],
+                                  checkpoint_hash=digest, record_path=record.with_suffix('.partial.json'),
+                                  video_path=root / f'videos/{condition}/{seed}.mp4')
+            predictor.save()
+            data = read_json(record.with_suffix('.partial.json'))
+            summary.update(condition=condition, environment_condition=env_condition, query_path=str(queries),
+                           query_sha256=sha256(queries), corruption_seed=300000+seed,
+                           evaluation_config_sha256=sha256(sig_path))
+            data['summary'] = summary
+            for row in data['steps']:
+                row['condition'] = condition
+            write_json(record, data)
+            record.with_suffix('.partial.json').unlink()
+        except Exception:
+            write_json(root / f'interruptions/{time.time_ns()}_{condition}_{seed}.json', dict(traceback=traceback.format_exc(), seed=seed, condition=condition))
+            raise
+        completed += 1
+        progress = dict(group=group, completed=completed, total=len(tasks), seed=seed, condition=condition,
+                        max_coverage=summary['max_coverage'], success=summary['success_reach'], timestamp=time.time())
+        write_json(root / 'status.json', progress)
+        print(progress, flush=True)
+        if limit and completed >= limit:
+            return
+    write_json(root / 'completed.json', dict(episodes=completed, checkpoint_sha256=digest, timestamp=time.time()))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--group', choices=GROUPS, default=GROUP)
+    parser.add_argument('--limit', type=int)
+    args = parser.parse_args()
+    with lock(EV / f'{args.group}.lock'):
+        evaluate(args.group, args.limit)

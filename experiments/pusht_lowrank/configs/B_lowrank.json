@@ -1,0 +1,11 @@
+{
+  "group": "B_lowrank",
+  "seed": 42,
+  "rank": 128,
+  "consistency": false,
+  "sigma": 0.05,
+  "rho": 0.5,
+  "lambda_max": 0.1,
+  "lambda_warmup_updates": 1810,
+  "rms_epsilon": 1e-06
+}

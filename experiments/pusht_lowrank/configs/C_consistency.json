@@ -1,0 +1,11 @@
+{
+  "group": "C_consistency",
+  "seed": 42,
+  "rank": null,
+  "consistency": true,
+  "sigma": 0.05,
+  "rho": 0.5,
+  "lambda_max": 0.1,
+  "lambda_warmup_updates": 1810,
+  "rms_epsilon": 1e-06
+}

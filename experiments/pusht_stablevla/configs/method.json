@@ -1,0 +1,25 @@
+{
+  "method": "stablevla_ib_dinoact",
+  "description": "StableVLA IB-Adapter transplanted into DINOv3 + ACT; not the full StableVLA VLA",
+  "epochs": 100,
+  "seed": 42,
+  "batch_size": 64,
+  "train_frames": 23136,
+  "validation_enabled": false,
+  "adapter": {
+    "vision_dim": 384,
+    "output_dim": 512,
+    "num_heads": 16,
+    "mlp_ratio": 4.0,
+    "clean_dropout": 0.3,
+    "gate": 0.3,
+    "gate_trainable": false
+  },
+  "patch_rms_epsilon": 0.000001,
+  "loss": "masked_fixed_window_L1 + 10 * ACT_VAE_KL",
+  "common_initialization": "experiments/pusht_lowrank/configs/common_initialization.pt",
+  "common_initialization_sha256": "bada3e70ea79f3537cf9b5edcdfeccfc3b0321f9bae1cee30c2cc10c9fedb1cf",
+  "monitor_every_epochs": 10,
+  "monitor_seed_start": 110000,
+  "monitor_count": 10
+}

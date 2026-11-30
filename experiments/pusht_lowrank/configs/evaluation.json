@@ -1,0 +1,44 @@
+{
+  "conditions": [
+    "original",
+    "color_native",
+    "texture_native"
+  ],
+  "initial_seed_start": 200000,
+  "count": 100,
+  "appearance_seed_offset": 300000,
+  "policy_seed_offset": 400000,
+  "palette": [
+    [
+      220,
+      230,
+      240
+    ],
+    [
+      240,
+      225,
+      210
+    ],
+    [
+      225,
+      235,
+      215
+    ],
+    [
+      235,
+      220,
+      235
+    ]
+  ],
+  "texture_amplitude": 14,
+  "texture_grid": 12,
+  "canvas_size": 512,
+  "control_hz": 10,
+  "sim_hz": 100,
+  "max_steps": 300,
+  "success_threshold": 0.95,
+  "chunk_size": 4,
+  "checkpoint": "epoch_100_last",
+  "bootstrap_samples": 10000,
+  "bootstrap_seed": 42
+}

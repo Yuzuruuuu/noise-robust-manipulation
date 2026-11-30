@@ -1,0 +1,15 @@
+{
+  "model_id": "facebook/dinov3-vits16-pretrain-lvd1689m",
+  "revision": "114c1379950215c8b35dfcd4e90a5c251dde0d32",
+  "local_path": "cache/dinov3-vits16-pretrain-lvd1689m",
+  "files": {
+    "config.json": {
+      "sha256": "9481247be9f95a134a5599402b4bfc838eecdf9a7fffbf4debd1c70ec213898b",
+      "bytes": 743
+    },
+    "model.safetensors": {
+      "sha256": "4610ad75edef83e75afdebf162d148dc628045ea6cbb83d67d4708c709c4f91d",
+      "bytes": 86406384
+    }
+  }
+}

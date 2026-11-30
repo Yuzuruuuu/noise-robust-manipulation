@@ -1,0 +1,32 @@
+{
+  "seed": 42,
+  "sha256": "bada3e70ea79f3537cf9b5edcdfeccfc3b0321f9bae1cee30c2cc10c9fedb1cf",
+  "groups": {
+    "A_full": {
+      "model_parameters": 61903938,
+      "trainable_parameters": 61903938,
+      "projection_parameters": 197120,
+      "projection_initial_relative_frobenius_error": 0.0
+    },
+    "B_lowrank": {
+      "model_parameters": 61822018,
+      "trainable_parameters": 61822018,
+      "projection_parameters": 115200,
+      "projection_initial_relative_frobenius_error": 0.5597009062767029
+    },
+    "C_consistency": {
+      "model_parameters": 61903938,
+      "trainable_parameters": 61903938,
+      "projection_parameters": 197120,
+      "projection_initial_relative_frobenius_error": 0.0
+    },
+    "D_lowrank_consistency": {
+      "model_parameters": 61822018,
+      "trainable_parameters": 61822018,
+      "projection_parameters": 115200,
+      "projection_initial_relative_frobenius_error": 0.5597009062767029
+    }
+  },
+  "common_rms_epsilon": 1e-06,
+  "initialization": "shared random ACT; truncated SVD only of random projection"
+}

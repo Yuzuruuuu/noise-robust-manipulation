@@ -1,0 +1,38 @@
+{
+  "version": "rgb-corruptions-v1",
+  "stage": "after_training_equivalent_jpeg_decode_and_resize_224_before_imagenet_normalization",
+  "scopes": {
+    "head_only": ["head_camera"],
+    "all_cameras": ["head_camera", "left_camera", "right_camera"]
+  },
+  "families": {
+    "gaussian": [
+      {"sigma": 0.02},
+      {"sigma": 0.05},
+      {"sigma": 0.10}
+    ],
+    "shot": [
+      {"peak": 100.0},
+      {"peak": 30.0},
+      {"peak": 10.0}
+    ],
+    "gaussian_blur": [
+      {"sigma_px": 0.75},
+      {"sigma_px": 1.5},
+      {"sigma_px": 3.0}
+    ],
+    "lens_dirt": [
+      {"coverage": 0.10, "opacity": 0.35, "blur_sigma_px": 1.0},
+      {"coverage": 0.20, "opacity": 0.55, "blur_sigma_px": 2.0},
+      {"coverage": 0.30, "opacity": 0.75, "blur_sigma_px": 3.0}
+    ]
+  },
+  "lens_dirt": {
+    "field_blobs": 12,
+    "radius_range_fraction": [0.04, 0.14],
+    "soft_edge_field_width": 0.03,
+    "brown_rgb": [0.20, 0.16, 0.10],
+    "tint_fraction": 0.70,
+    "persistence": "fixed_in_sensor_coordinates_per_episode_and_camera"
+  }
+}

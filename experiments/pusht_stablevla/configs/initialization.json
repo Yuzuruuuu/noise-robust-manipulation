@@ -1,0 +1,13 @@
+{
+  "method": "stablevla_ib_dinoact",
+  "seed": 42,
+  "sha256": "beb1bb87098ff582099239e638ef265bc35af4d1fa4242bc05b6eedf4f38442e",
+  "common_initialization_sha256": "bada3e70ea79f3537cf9b5edcdfeccfc3b0321f9bae1cee30c2cc10c9fedb1cf",
+  "shared_backbone_and_act_exact": true,
+  "adapter_initialization": "random seed 42; official default initialization, no pretrained IB weights",
+  "model_parameters": 66171986,
+  "trainable_parameters": 66171986,
+  "adapter_parameters": 4465168,
+  "gate_is_buffer": true,
+  "validation_enabled": false
+}

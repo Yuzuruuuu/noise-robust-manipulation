@@ -1,0 +1,18 @@
+{
+  "group": "E_lowrank_patch_weight",
+  "run_id": "pusht-e-seed42-extend100-v1",
+  "resume_checkpoint": "runs/E_lowrank_patch_weight/seed_42/checkpoints/epoch_050.pt",
+  "start_epoch": 50,
+  "target_epochs": 100,
+  "updates_per_epoch": 362,
+  "total_updates": 36200,
+  "additional_updates": 18100,
+  "batch_size": 64,
+  "gradient_accumulation_steps": 1,
+  "validation": false,
+  "lr_continuation": 0.00001,
+  "lr_note": "Resume the completed 50-epoch cosine schedule at its final LR; hold 1e-5 for epochs 51-100 without restarting or stretching past history.",
+  "selection": "epoch100 final only",
+  "evaluation": "Same 100 fixed scenes x 3 backgrounds plus 20 fixed scenes x 8 corruptions = 460 unique episodes",
+  "comparison_caveat": "E100 is a continuation after inspecting E50 results. Its first 50 epochs used the original 50-epoch cosine schedule. Equal total epochs do not imply identical optimization schedules to historical B."
+}

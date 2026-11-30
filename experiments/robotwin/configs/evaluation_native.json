@@ -1,0 +1,58 @@
+{
+  "conditions": [
+    "original",
+    "color_native",
+    "texture_native"
+  ],
+  "palette": [
+    [
+      220,
+      230,
+      240
+    ],
+    [
+      240,
+      225,
+      210
+    ],
+    [
+      225,
+      235,
+      215
+    ],
+    [
+      235,
+      220,
+      235
+    ]
+  ],
+  "texture_amplitude": 14,
+  "texture_grid": 12,
+  "canvas_size": 512,
+  "appearance_seed_offset": 300000,
+  "policy_seed_offset": 400000,
+  "version": "robotwin-native-background-v1-20scenes",
+  "kind": "native_background",
+  "scene_count": 20,
+  "rollout_count": 60,
+  "scene_seed_start": 200000,
+  "surfaces": [
+    "table",
+    "wall"
+  ],
+  "bootstrap_replicates": 10000,
+  "bootstrap_seed": 42,
+  "reference_config_sha256": "79717a3bf5a5ccb7ed9ddace5ca239b79a200766ea7868940f85211d73bed31c",
+  "reference": "docs/experiment_mapping.md",
+  "platform_adaptation": {
+    "task": "place_empty_cup",
+    "success": "native task.check_success / eval_success",
+    "max_action_commands": 500,
+    "chunk_size": 8,
+    "checkpoint": "last_epoch_050",
+    "appearance": "reference 512x512 RGB generator used as native sRGB texture on all table and wall render surfaces",
+    "physics": "unaltered RoboTwin physics and native qpos controller; PushT 2D coverage criterion is not transferable"
+  },
+  "revision_date": "2026-11-11",
+  "revision_reason": "User requested 20 rollouts per condition for subsequent experiments; historical 100-scene results remain archived."
+}

@@ -1,0 +1,32 @@
+name: CPU validation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CUDA_VISIBLE_DEVICES: ""
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      HF_HUB_OFFLINE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install system libraries
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1
+      - name: Install CPU environment
+        run: CPU_ONLY=1 bash scripts/setup_env.sh
+      - name: Validate source and run all experiment tests
+        run: .venv/bin/python scripts/validate_release.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cpu-validation
+          path: results/validation/

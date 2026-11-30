@@ -1,0 +1,30 @@
+{
+  "dataset": {
+    "repo_id": "local/pusht_act_train",
+    "root": "data/pusht_lerobot/train",
+    "use_imagenet_stats": true,
+    "video_backend": "pyav",
+    "image_transforms": {"enable": false}
+  },
+  "policy": {
+    "type": "dinoact",
+    "device": "cuda",
+    "dinov3_model_id": "cache/dinov3-vits16-pretrain-lvd1689m",
+    "dinov3_attn_implementation": "sdpa",
+    "dinov3_image_size": 224,
+    "chunk_size": 100,
+    "n_action_steps": 100,
+    "use_rot6d_chordal_loss": false,
+    "push_to_hub": false
+  },
+  "output_dir": "runs/pusht_dinoact",
+  "job_name": "pusht_dinoact",
+  "seed": 42,
+  "batch_size": 8,
+  "num_workers": 4,
+  "steps": 100000,
+  "eval_freq": 0,
+  "log_freq": 100,
+  "save_freq": 10000,
+  "wandb": {"enable": false}
+}

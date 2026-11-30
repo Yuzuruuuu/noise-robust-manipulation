@@ -1,0 +1,73 @@
+{
+  "group": "F_vae_latent128",
+  "reference": "docs/experiment_mapping.md",
+  "seed": 42,
+  "consistency": false,
+  "epochs": 100,
+  "batch_size": 64,
+  "gradient_accumulation_steps": 1,
+  "updates_per_epoch": 362,
+  "total_updates": 36200,
+  "train_frames": 23136,
+  "dataset": "B frozen training dataset; all frames; no new split",
+  "validation": false,
+  "selection": "epoch100 final only",
+  "optimizer": "AdamW",
+  "lr_start": 0.0001,
+  "lr_end": 1e-05,
+  "warmup": 0,
+  "weight_decay": 0.0001,
+  "grad_clip": 10,
+  "precision": "FP32, TF32 disabled",
+  "backbone_checkpointing": "non-reentrant",
+  "task_adaptations": {
+    "cameras": [
+      "top"
+    ],
+    "state_dim": 2,
+    "action_dim": 2,
+    "chunk_size": 4,
+    "max_steps": 300
+  },
+  "background_evaluation": {
+    "seeds": [
+      200000,
+      200099
+    ],
+    "conditions": [
+      "original",
+      "color_native",
+      "texture_native"
+    ],
+    "episodes": 300
+  },
+  "noise_evaluation": {
+    "seeds": [
+      200000,
+      200019
+    ],
+    "conditions": [
+      "original",
+      "gaussian_L1",
+      "gaussian_L2",
+      "shot_L1",
+      "shot_L2",
+      "blur_L1",
+      "blur_L2",
+      "dirt_L1",
+      "dirt_L2"
+    ],
+    "episodes": 180,
+    "clean_reused_from_background": 20
+  },
+  "historical_comparison_caveat": "F and E100 have matching budgets and LR trajectories; historical B100 used a different LR schedule. E100 was extended after observing E50 results.",
+  "visual_latent_dim": 128,
+  "visual_hidden_dim": 256,
+  "visual_reconstruction_weight": 1.0,
+  "visual_kl_weight": 0.001,
+  "visual_kl_reduction": "mean over batch, patch, latent",
+  "visual_rng": "independent CPU generator stored in model extra state",
+  "visual_inference": "mu",
+  "action_inference": "zero",
+  "lr_schedule": "steps 0..18099 cosine 1e-4 to 1e-5; steps 18100..36199 constant 1e-5; matches E100 continuation"
+}

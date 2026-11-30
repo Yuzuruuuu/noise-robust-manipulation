@@ -1,0 +1,23 @@
+{
+  "version": "robotwin-lowrank-b-eval-v2-allcam-l12-20scenes",
+  "revision_date": "2026-11-11",
+  "revision_reason": "User requested 20 rollouts per condition for subsequent experiments; historical 100-scene results remain archived.",
+  "scope": "all_cameras",
+  "severities": [
+    1,
+    2
+  ],
+  "families": [
+    "gaussian",
+    "shot",
+    "gaussian_blur",
+    "lens_dirt"
+  ],
+  "include_clean": true,
+  "scene_count": 20,
+  "rollout_count": 180,
+  "training_checkpoint": "last_epoch_050",
+  "reuse_policy": "reuse every completed matching condition, without selecting on success",
+  "legacy_results": "evaluation",
+  "results_directory": "evaluation_20"
+}

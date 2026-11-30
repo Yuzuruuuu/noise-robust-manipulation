@@ -1,0 +1,30 @@
+{
+  "repository": "https://github.com/DAGroup-PKU/HumanNet",
+  "commit": "e3c6ca8a0638c87543ad0269692806c33afb8a46",
+  "files": {
+    "scripts/architecture.py": {
+      "source": "experiments/pusht_lowrank/scripts/architecture.py",
+      "sha256": "3de54ad9e96c705d707bb12fec48a7ecca292fefb7b1b303a20c10a2bffae404"
+    },
+    "scripts/rollout.py": {
+      "source": "experiments/pusht_lowrank/scripts/rollout.py",
+      "sha256": "f57deed89893f434001989cc2b99582c2bbdf757226fb4f10208d8c524e784af"
+    },
+    "envs/pusht.py": {
+      "source": "experiments/pusht_lowrank/envs/pusht.py",
+      "sha256": "0137ad5176188f1aa70091f28c8a8cdc83159b3f015f0905fac704523d9be061"
+    },
+    "envs/adapter.py": {
+      "source": "experiments/pusht_lowrank/envs/adapter.py",
+      "sha256": "471eb71eb8755d5d7cabb3b3c9fa80b1ea638ff291883e993808e4d3668e065d"
+    },
+    "vendor/nn_utils.py": {
+      "source": "src/model/StableVLA/prismatic/util/nn_utils.py",
+      "sha256": "38f8f6a15130880ddf7fe583c33331d19d4184a29dc3633de056c0c1fde62dba"
+    },
+    "vendor/modeling_prismatic_reference.py": {
+      "source": "src/model/StableVLA/pretrained_models/configs_fusedfan/modeling_prismatic.py",
+      "sha256": "8bf44ed47de852c49eeb58779db6e15d616c4ddbf767f491423ca53e941132d4"
+    }
+  }
+}

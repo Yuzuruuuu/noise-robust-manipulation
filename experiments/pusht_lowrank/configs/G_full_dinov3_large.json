@@ -1,0 +1,16 @@
+{
+  "groups": ["A_full_matched50", "G_full_dinov3_large"],
+  "seed": 42, "epochs": 50, "batch_size": 64, "gradient_accumulation": 1,
+  "steps": 18100, "frames_per_epoch": 23136, "validation": false,
+  "precision": "float32", "backbone_trainable": true,
+  "state_dropout": null,
+  "state_dropout_note": "Existing FeatureACT does not implement state dropout",
+  "large_backbone": "cache/dinov3-vitl16-pretrain-lvd1689m",
+  "revision": "ea8dc2863c51be0a264bab82070e3e8836b02d51",
+  "projection": "RMS then dense Conv2d(1024,512,1,bias=True)",
+  "lr": [0.0001, 0.00001], "scheduler": "cosine over all 18100 updates",
+  "selection": "epoch50 final only",
+  "evaluation": "Per model 300 native background episodes plus 160 RGB noise episodes; paired identical scenes",
+  "primary": "8 noise conditions macro mean success and max coverage, G minus A50 scene bootstrap",
+  "historical_A100": "Context only, unequal training budget"
+}
