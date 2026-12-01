@@ -15,6 +15,20 @@ per sample before the batch reduction. The auxiliary loss updates the head,
 down-projection and DINOv3 backbone. Deployment uses RGB and pusher position, and
 the exported policy weights exclude the auxiliary head.
 
+## Correspondence with the current paper
+
+These spatial heads implement §3.2. `H_full_spatial` combines the rank-128
+interface, spatial pose objective and foreground-preserving augmentation described
+as PushT Ours in §3.3. `H_pose_spatial` is the low-rank + pose variant. The older
+decoder-head groups remain separate implementations.
+
+The paper specifies 200 training trajectories and 100 training epochs. Current
+local groups use the 185-training/21-development split and 50 epochs shown below.
+The original 100-epoch pose study is described separately under Source experiment
+results. Neither its metrics nor the paper's combined-model metrics are newly
+measured results of these local groups. The full-channel-only pose ablation in
+Table 3 has no corresponding group in this package.
+
 ## Local experiment protocol
 
 | Group | Training images | Epochs | Updates |

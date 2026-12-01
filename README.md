@@ -18,8 +18,10 @@ flowchart LR
 This is a source release. Training data, model weights, simulator assets, and raw
 historical rollout artifacts are not bundled. Reported numerical results have been
 transcribed from the supplied `main.pdf` in [paper_results.md](docs/paper_results.md).
-The diagram is a simplified interface overview; the separate PushT pose variant
-and its relationship to the shipped H experiments are explained below.
+The diagram is a simplified interface overview. Paper PushT Ours combines the
+rank-128 interface, training-only spatial pose supervision and background
+augmentation. RoboTwin Ours uses low rank, camera corruption augmentation and
+training-only 2D cup-box supervision.
 
 ## Paper-to-code mapping
 
@@ -33,7 +35,8 @@ and its relationship to the shipped H experiments are explained below.
 | F: visual VAE | `F_vae_latent128.json` | `F_vae_latent128.json` |
 | G: large backbone | `G_full_dinov3_large.json` | `G_full_dinov3_large.json` |
 | Low-rank + augmentation | `H_aug` | `H_lowrank_augmentation.json` |
-| Auxiliary supervision | `H_pose_spatial`, `H_full_spatial` | `I_lowrank_augmentation_bbox.json` |
+| Ours (components) | `H_full_spatial`: low-rank + spatial pose + augmentation | `I_lowrank_augmentation_bbox.json` |
+| Low-rank + spatial pose supervision | `H_pose_spatial` | Not included |
 | Additional patch-weight experiment | `E_lowrank_patch_weight.json` | `E_lowrank_patch_weight.json` |
 
 **Code E is patch weighting; paper E is IB-Adapter.** See
@@ -45,7 +48,10 @@ background augmentation; its settings and commands are documented in
 `H_pose_spatial` applies training-only pose supervision to the rank-128 visual
 feature map. `H_full_spatial` adds background augmentation. Prior H runs used the
 ACT decoder for pose supervision and retain their original group names.
-[PushT pose supervision](docs/pusht_pose_supervision.md)
+See [PushT pose supervision](docs/pusht_pose_supervision.md) for the head and loss.
+This mapping identifies method components; paper protocols and current executable
+defaults are distinguished in the benchmark protocols. Local spatial-group
+closed-loop results remain pending.
 
 ## Installation
 
@@ -107,9 +113,10 @@ Python 3.12 with CPU PyTorch. A local pass does not imply GitHub Actions has run
 
 ## Main results
 
-Reported values from `main.pdf`, Tables 1–2 (page 7). These are historical paper
-results, not new benchmark runs. PushT reports mean maximum coverage (MMC, %),
-with 100 episodes per background:
+Reported values from the current `main.pdf`: Table 1 on page 6 and Table 2 on
+page 8. Values and sample counts are transcribed from the paper, not new benchmark
+runs or verification of the underlying rollout records. PushT reports mean maximum
+coverage (MMC, %), with 100 episodes per background:
 
 | Method | Original | Color | Texture |
 | --- | ---: | ---: | ---: |
@@ -119,26 +126,26 @@ with 100 episodes per background:
 | D: low-rank + consistency | 80.19 | 79.37 | 74.43 |
 | E: IB-Adapter | 78.54 | 76.00 | 78.00 |
 | F: visual VAE | 24.49 | 19.56 | 18.58 |
-| Ours (low-rank + background augmentation) | 80.24 | 82.04 | 82.13 |
+| Ours (low-rank + spatial pose supervision + background augmentation) | 80.24 | 82.04 | 82.13 |
 
 RoboTwin reports success rate (%). The mean includes clean plus six shot-noise,
-blur, and lens-dirt conditions:
+blur, and lens-dirt conditions. The paper reports 100 episodes per condition;
+current executable defaults are documented in [the RoboTwin protocol](docs/protocol_robotwin.md):
 
 | Method | Episodes per condition | Clean | Seven-condition mean |
 | --- | ---: | ---: | ---: |
 | A: full-channel | 100 | 33 | 20.29 |
 | B: low-rank | 100 | 26 | 21.00 |
-| D: low-rank + consistency | 20 | 0 | 0.00 |
-| E: IB-Adapter | 20 | 15 | 9.29 |
-| F: visual VAE | 20 | 0 | 0.00 |
-| Ours (I: augmentation + 2D box supervision) | 20 | 40 | 29.29 |
+| D: low-rank + consistency | 100 | 0 | 0.00 |
+| E: IB-Adapter | 100 | 15 | 9.29 |
+| F: visual VAE | 100 | 0 | 0.00 |
+| Ours (I: augmentation + 2D box supervision) | 100 | 40 | 29.29 |
 
 The [complete Tables 1–4](docs/paper_results.md) include component and
 encoder-capacity comparisons, with [machine-readable values](docs/paper_results.json)
-and the paper checksum. The full-channel augmentation + consistency configuration
-is not provided here.
-A separate RoboTwin IB-Adapter implementation is also unavailable. Reported
-results and executable source coverage are tracked separately.
+and the paper checksum. Table 3's standalone pose and augmentation-with-consistency
+ablations, and a separate RoboTwin IB-Adapter implementation, are not provided here.
+Reported results and executable source coverage are tracked separately.
 
 ## Layout and licenses
 

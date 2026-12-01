@@ -1,5 +1,23 @@
 # RoboTwin 2.0 protocol
 
+## Paper protocol and current defaults
+
+The current paper (§4.1, Tables 2 and 4) reports 100 episodes per condition for
+all methods over seven conditions: clean, shot noise L1/L2, Gaussian blur L1/L2,
+and lens dirt L1/L2. The mean includes clean; the corruption mean excludes clean.
+The paper's Ours combines rank 128, camera corruption augmentation and training-only
+2D cup-box supervision. It uses 200 successful demonstrations, 36,088 original
+plus 18,044 augmented frames, 50 epochs, batch size 64 and seed 42 (42,300 updates).
+
+Current method templates set `scene_count` to 20. `evaluation_v2.json` requests
+nine conditions (including Gaussian noise L1/L2), totaling 180 rollouts. The
+final evaluators enforce this plan. These defaults do not execute the paper's
+100-episode protocol; their nine-condition aggregate is not the paper's
+seven-condition mean. The reported table counts are transcribed from the paper,
+not established by running these templates.
+
+## Executable setup
+
 The supplied templates use `place_empty_cup`, three RGB cameras in fixed
 head/left/right order, 14-dimensional robot state and action, and eight-command
 ACT chunks. Standard A/B/D training uses 200 successful demonstrations, seed 42,

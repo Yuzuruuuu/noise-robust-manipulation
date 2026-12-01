@@ -30,17 +30,20 @@ New files provide environment setup, pinned asset download and verification,
 local RoboTwin configuration, environment recording, source auditing, CPU test
 execution, documentation, licenses, and GitHub Actions configuration.
 
-The supplied paper's Tables 1–4 are transcribed with its SHA-256 checksum.
+The 2026-12-01 supplied paper's Tables 1–4 are transcribed with its SHA-256 checksum,
+updated table pages, six-row PushT ablation table and reported 100-episode RoboTwin
+sample counts. These are paper-reported values, not new evaluation evidence.
 Paper configurations are documented independently of local experiment identifiers.
 External experiment snapshots and their source-mapping records are not included.
 `H_aug` provides low-rank projection with background augmentation; its settings
-and commands are documented in the PushT protocol. `H_pose` and `H_full` provide
-training-only pose supervision from ACT decoder features, with the head, targets,
-and loss documented alongside the training commands. The PDF establishes
+and commands are documented in the PushT protocol. `H_pose_spatial` and
+`H_full_spatial` implement the paper's bottleneck-map pose head, normalized targets
+and spatial loss. `H_full_spatial` adds background augmentation as in paper Ours.
+Legacy `H_pose` and `H_full` retain the ACT decoder head. Paper training and
+evaluation protocols are distinguished from the current executable defaults. The PDF establishes
 the RoboTwin IB-Adapter result, but does not supply that executable implementation.
 No model training or policy evaluation was rerun for this documentation update.
-The public repository exists; updating the paper's old links still requires its
-editable report sources.
+The current PDF links to the public `Yuzuruuuu/noise-robust-manipulation` repository.
 
 CPU tests that previously read absent historical datasets and baseline reports now
 use explicitly synthetic, temporary fixtures. Scene selection and mutation

@@ -2,7 +2,8 @@
 
 This package implements A/B/D, patch weighting (code E), visual VAE (F), ViT-L (G),
 augmentation (H), and augmentation with training-only 2D box supervision (I).
-The paper's RoboTwin Ours implementation is I. The supplied paper reports E
+The paper's RoboTwin Ours implementation is I (low rank + corruption augmentation
++ training-only 2D cup-box supervision). The supplied paper reports E
 (IB-Adapter) results, but its separate executable source has not been located in
 the inspected RoboTwin sources. See [the paper results](../../docs/paper_results.md).
 

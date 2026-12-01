@@ -1,5 +1,23 @@
 # PushT protocol
 
+## Paper protocol and current defaults
+
+The current paper (§4.1) specifies 200 training trajectories, 100 epochs,
+batch size 64, and 100 rollouts per background. Ours combines the rank-128
+interface, spatial pose supervision and background augmentation, using AdamW,
+weight decay 1e-4, cosine learning rate 1e-4 to 1e-5, gradient clipping at 10,
+and training seed 42. Section 4.4 also specifies 100 epochs for the separate
+low-rank + pose experiment.
+
+The commands below use the repository's current defaults: 185 training and 21
+development trajectories; 100 epochs for A–D, 50 for the spatial H groups and G.
+The local spatial groups implement the paper's method components but do not yet
+provide a completed run under its full training protocol. The existing 100-epoch
+H continuation supports only legacy `H_full` and uses a fixed 1e-5 learning rate
+for the second 50 epochs; it is not a spatial-group 100-epoch cosine run.
+
+## Executable setup
+
 Use the pinned DINOv3 ViT-S/16 snapshot and the checksum-verified source dataset.
 `configs/trajectory_split.json` fixes 185 training and 21 development trajectories;
 there are 23,136 training frames. The common A–D budget is 100 epochs / 36,200
@@ -94,7 +112,7 @@ projection with background augmentation and uses zero pose-loss weight.
 | Setting | `H_aug` |
 | --- | --- |
 | Backgrounds | Palette from `configs/evaluation.json`; 12-by-12 interpolated noise textures; training appearance seeds separate from evaluation seeds |
-| Foreground preservation | Simulator re-rendering from recorded states |
+| Foreground preservation | Replace only source RGB=(255,255,255); preserve all non-white pixels exactly, including antialiased boundaries |
 | Augmentation | Fixed offline augmentation of half the source frames |
 | Objective | ACT behavior cloning on shuffled original and augmented rows |
 | Dataset | 23,136 original + 11,568 augmented frames (2:1) |
@@ -121,11 +139,17 @@ implementation in
 
 Pose predictions do not feed into the action head. The deployment exporter removes
 pose-head weights; inference uses RGB observations and pusher state without pose
-labels. Label preparation, training, and deployment are implemented in `h_prepare`,
-`h_dataset`, `h_train`, `h_deploy`, and `h_infer`.
+labels. Label preparation, augmentation, training, and deployment use `h_prepare`,
+`h_select`, `h_background`, `h_dataset`, `h_train`, `h_deploy`, and `h_infer`.
+The background generator creates 512-by-512 images, resizes them bilinearly to
+224-by-224, and composites only white source pixels, as described in §3.3.
+Use this preparation sequence in a fresh workspace; existing frozen manifests
+must retain their original files and hashes.
 
 ```bash
-python -m experiments.pusht_lowrank.scripts.h_prepare
+python -m experiments.pusht_lowrank.scripts.h_prepare --audit-only
+python -m experiments.pusht_lowrank.scripts.h_select
+python -m experiments.pusht_lowrank.scripts.h_background
 for group in H_B50 H_aug H_pose H_full H_B_steps27150; do
     python -m experiments.pusht_lowrank.scripts.h_check --group "$group"
     python -m experiments.pusht_lowrank.scripts.h_train --group "$group"

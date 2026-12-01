@@ -2,15 +2,15 @@
   "source": {
     "source_document": "main.pdf",
     "title": "Noise Robust Visual Representations for Robotic Manipulation",
-    "sha256": "b0571414dddd868f168c73b6edadf07d725cc7641687039064748a6d80d2d4fd",
-    "pages": 11,
+    "sha256": "96eb12a579778a60ab75cbbc20c3ff82b4452160dbc50e86a8bb655271f47a22",
+    "pages": 10,
     "table_pages": {
-      "1": 7,
-      "2": 7,
-      "3": 9,
+      "1": 6,
+      "2": 8,
+      "3": 8,
       "4": 9
     },
-    "status": "transcribed from supplied paper; not a new evaluation",
+    "status": "transcribed from the supplied paper on 2026-12-01; not a new evaluation",
     "units": "percent"
   },
   "table_1": {
@@ -71,7 +71,7 @@
         ]
       },
       {
-        "method": "Ours (low-rank + background augmentation)",
+        "method": "Ours (low-rank + spatial pose supervision + background augmentation)",
         "values": [
           80.24,
           82.04,
@@ -122,7 +122,7 @@
       },
       {
         "method": "D: low-rank + consistency",
-        "n": 20,
+        "n": 100,
         "values": [
           0,
           0,
@@ -136,7 +136,7 @@
       },
       {
         "method": "E: IB-Adapter",
-        "n": 20,
+        "n": 100,
         "values": [
           15,
           5,
@@ -150,7 +150,7 @@
       },
       {
         "method": "F: visual VAE",
-        "n": 20,
+        "n": 100,
         "values": [
           0,
           0,
@@ -164,7 +164,7 @@
       },
       {
         "method": "Ours (I)",
-        "n": 20,
+        "n": 100,
         "values": [
           40,
           35,
@@ -185,22 +185,38 @@
       "color",
       "texture"
     ],
-    "comparison": "cross-series; pose row compared to its matched retrain",
+    "comparison": "paper Table 3 component configurations; Section 6 notes different pose and primary protocols and calls for matched-budget multi-seed ablations",
     "rows": [
       {
-        "method": "Low-rank only (primary B)",
+        "method": "Baseline",
+        "values": [
+          60.87,
+          39.96,
+          40.06
+        ]
+      },
+      {
+        "method": "Consistency",
+        "values": [
+          52.95,
+          46.48,
+          51.63
+        ]
+      },
+      {
+        "method": "Pose supervision",
+        "values": [
+          72.99,
+          78.6,
+          76.73
+        ]
+      },
+      {
+        "method": "Low-rank",
         "values": [
           79.79,
           77.05,
           78.3
-        ]
-      },
-      {
-        "method": "Low-rank only (matched retrain)",
-        "values": [
-          67.02,
-          63.76,
-          69.07
         ]
       },
       {
@@ -212,22 +228,15 @@
         ]
       },
       {
-        "method": "Full-channel + augmentation + consistency",
-        "values": [
-          52.95,
-          46.48,
-          51.63
-        ]
-      },
-      {
-        "method": "Ours (low-rank + background augmentation)",
+        "method": "Ours (low-rank + spatial pose supervision + background augmentation)",
         "values": [
           80.24,
           82.04,
           82.13
         ]
       }
-    ]
+    ],
+    "episodes_per_background": 100
   },
   "table_4": {
     "metric": "success rate",
@@ -258,7 +267,7 @@
       },
       {
         "method": "Ours (I)",
-        "n": 20,
+        "n": 100,
         "values": [
           40,
           35,
@@ -273,7 +282,7 @@
       },
       {
         "method": "G: ViT-L/16",
-        "n": 20,
+        "n": 100,
         "values": [
           35,
           30,

@@ -2,7 +2,10 @@
 
 Paper labels below have been checked against the supplied `main.pdf`, including
 Tables 1–4. See [paper_results.md](paper_results.md) for the transcribed numbers.
-Configurations without an implementation are listed explicitly.
+The mapping identifies method components, not a verified checkpoint-to-result
+association. Paper protocols and current executable defaults are distinguished
+in the benchmark protocol documents. Configurations without an implementation
+are listed explicitly.
 Paths below are relative to `experiments/`. Prefix script names with
 `python -m experiments.<directory>.scripts.` when running them.
 
@@ -18,12 +21,13 @@ Paths below are relative to `experiments/`. Prefix script names with
 | F: visual VAE | `pusht_lowrank` | `F_vae_latent128.json` | `f_train` / `f_evaluate` / `f_report` |
 | G: ViT-L/16 | `pusht_lowrank` | `G_full_dinov3_large.json` | `g_train --group G_full_dinov3_large` / `g_evaluate` / `g_report` |
 | G matched dense control | `pusht_lowrank` | `G_full_dinov3_large.json` | `g_train --group A_full_matched50` / `g_evaluate --group A_full_matched50` |
-| Paper Table 3 full-channel + augmentation + consistency | Not implemented here | Not provided | No corresponding entry point |
-| Low-rank + augmentation + pose supervision (`H_full`) | `pusht_lowrank` | `scripts/h_model.py: GROUPS` | `h_train --group H_full` / `h_evaluate --group H_full` / `h_report` |
-| Low-rank + pose supervision (`H_pose`) | `pusht_lowrank` | `scripts/h_model.py: GROUPS` | `h_train --group H_pose` / `h_evaluate --group H_pose` |
+| Table 3 Consistency (full-channel + augmentation + consistency) | Not implemented here | Not provided | No corresponding entry point |
+| Legacy decoder-pose + augmentation (`H_full`) | `pusht_lowrank` | `scripts/h_model.py: GROUPS` | `h_train --group H_full` / `h_evaluate --group H_full` / `h_report` |
+| Legacy decoder-pose supervision (`H_pose`) | `pusht_lowrank` | `scripts/h_model.py: GROUPS` | `h_train --group H_pose` / `h_evaluate --group H_pose` |
 | Low-rank + spatial pose supervision (`H_pose_spatial`) | `pusht_lowrank` | `scripts/h_model.py: SPATIAL_GROUPS` | `h_train --group H_pose_spatial` / `h_evaluate --group H_pose_spatial` / `h_report --spatial` |
-| Low-rank + augmentation + spatial pose supervision (`H_full_spatial`) | `pusht_lowrank` | `scripts/h_model.py: SPATIAL_GROUPS` | `h_train --group H_full_spatial` / `h_evaluate --group H_full_spatial` / `h_report --spatial` |
+| Paper Ours components: low-rank + spatial pose + augmentation (`H_full_spatial`) | `pusht_lowrank` | `scripts/h_model.py: SPATIAL_GROUPS` | `h_train --group H_full_spatial` / `h_evaluate --group H_full_spatial` / `h_report --spatial` |
 | Low-rank + background augmentation (`H_aug`) | `pusht_lowrank` | `scripts/h_model.py: GROUPS` | `h_train --group H_aug` / `h_evaluate --group H_aug` |
+| Table 3 Pose supervision (without low rank) | Not implemented here | Not provided | No corresponding entry point |
 | H controls | `pusht_lowrank` | `scripts/h_model.py: GROUPS` | `H_B50`, `H_B_steps27150` through the H train/evaluate modules |
 | Additional patch weighting (code E) | `pusht_lowrank` | `E_lowrank_patch_weight.json` | `e_train` / `e_evaluate` / `e_report` |
 
